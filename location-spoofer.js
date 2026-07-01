@@ -864,7 +864,12 @@
 
   function loadRuntimeConfig(callback) {
     var argument = typeof $argument !== "undefined" ? $argument : "";
-    var args = parseArgumentString(argument);
+    // 兼容两种 argument 形态：
+    //   - Loon [Argument] 机制注入的是对象 {latitude,...,configUrl}，脚本里用 $argument.key 读取；
+    //     此时 args 直接用该对象即可（configFromArgs 只取 scalarKeys 白名单内的键，多余键无影响，
+    //     值为字符串/布尔均能被 normalizeConfig 的 Number()/字符串比较正确处理）。
+    //   - Shadowrocket / Surge / Stash / QX 仍是 "key=value&key=value" 字符串，走 parseArgumentString。
+    var args = (argument && typeof argument === "object") ? argument : parseArgumentString(argument);
     var cfg = mergeConfig(DEFAULT_CONFIG, configFromArgs(args));
     var configUrl = args.configUrl || args.cfg || args.url || "";
 

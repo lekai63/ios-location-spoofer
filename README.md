@@ -75,6 +75,10 @@ location-spoofer-qx.js           # QX 专用
 location-spoofer-config.json     # 配置样板
 使用教程.md                       # 小白保姆级图文教程
 location-picker/                 # 进阶（可选）：网页地图选点工具，点地图改定位、海拔自动
+  ├─ server.js                   #   VPS / NAS 自托管版（Node 单文件）
+  ├─ worker.js                   #   Cloudflare Worker 版（自带本部署文档 CLOUDFLARE.md）
+  ├─ wrangler.toml               #   Worker 部署配置
+  └─ CLOUDFLARE.md               #   Worker 零服务器部署速查
 ```
 
 ## 进阶：网页地图选点工具
@@ -87,11 +91,11 @@ location-picker/                 # 进阶（可选）：网页地图选点工具
 
 ## location-picker 服务端配置
 
-`location-picker/server.js` 通过环境变量控制，**`TOKEN` 不设进程会直接退出，不会用弱口令兜底**。
+`location-picker/server.js` 通过环境变量控制。
 
 | 变量 | 是否必设 | 默认值 | 说明 |
 |------|---------|--------|------|
-| `TOKEN` | **必设** | 无 | 访问口令和 Shadowrocket 模块 `argument=` 末尾的 `configUrl` 里的 `token=` 必须一致。建议 `openssl rand -hex 24` 生成 |
+| `TOKEN` | **强烈建议设** | `change-me-please` | 访问口令和 Shadowrocket / Loon 模块 `argument=` 末尾的 `configUrl` 里的 `token=` 必须一致。建议用 `openssl rand -hex 24` 生成随机串。**注意：未设时不会退出，而是兜底成弱口令 `change-me-please`——务必显式设置，否则会被外网扫到任意改你的坐标** |
 | `PORT` | 否 | `8080` | 监听端口；1024 以下需 root |
 | `CERT` | 否 | 空 | HTTPS 证书 fullchain 路径；与 `KEY` 同时设置才走 https |
 | `KEY` | 否 | 空 | HTTPS 私钥路径；与 `CERT` 同时设置才走 https |
@@ -112,3 +116,13 @@ node server.js
 数据文件 `loc.json` 自动落在 `server.js` 同目录，记录当前坐标 / 海拔 / 精度；已在 `.gitignore` 中忽略，不会被误提交进仓库。
 
 > ⚠️ **不要把 `TOKEN` 写在命令行历史里**——推荐用 systemd 的 `Environment=` 或 `.env` + `direnv`，避免 `history` / `ps aux` 泄露。
+
+## 也可以托管到 Cloudflare Worker（零成本、免服务器）
+
+不想租 VPS / 配证书？同目录提供了 Worker 版 `location-picker/worker.js`，把磁盘 `loc.json` 换成 Workers KV，HTTPS / 端口 / 证书由 Cloudflare 自动处理，免费额度（10 万次/天）对个人选点绰绰有余。
+
+完整部署步骤见 [`location-picker/CLOUDFLARE.md`](location-picker/CLOUDFLARE.md)，四步即可上线，部署后模块 `configUrl` 改成：
+
+```
+&configUrl=https://ios-location-picker.<你的子域>.workers.dev/loc.json?token=你的TOKEN
+```

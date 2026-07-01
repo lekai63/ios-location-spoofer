@@ -1,9 +1,20 @@
 #!name=iOS Location Spoofer
 #!desc=拦截 Apple 定位服务回传的坐标资料并置换为指定位置。Loon 专用。
 #!homepage=https://github.com/mekos2772/ios-location-spoofer
+#!icon=
+
+[Argument]
+latitude = input,"37.3349",tag=纬度,desc=目标纬度（兜底静态值；下方填了 configUrl 时，服务端坐标会覆盖此项）
+longitude = input,"-122.00902",tag=经度,desc=目标经度（同上）
+altitude = input,"530",tag=海拔(米),desc=海拔，整数。设了 configUrl 时由服务端自动填，可留空
+horizontalAccuracy = input,"39",tag=水平精度,desc=水平精度（米），整数
+verticalAccuracy = input,"1000",tag=垂直精度,desc=垂直精度（米），整数
+failOpen = switch,true,tag=出错放行,desc=解码失败时放行原始回包（建议开），避免改坏导致无定位
+debug = switch,false,tag=调试日志,desc=在 Loon 日志里输出拦截/改写信息，排查问题时打开
+configUrl = input,"",tag=configUrl,desc=location-picker 的 /loc.json 地址，例如 https://ios-location-picker.xxx.workers.dev/loc.json?token=你的TOKEN —— 留空则只用上面的静态坐标
 
 [Script]
-http-response ^https?:\/\/(?:gs-loc(?:-cn)?\.apple\.com|bluedot\.is\.autonavi\.com(?:\.gds\.alibabadns\.com)?)\/clls\/wloc(?:\?.*)?$ script-path=https://raw.githubusercontent.com/mekos2772/ios-location-spoofer/main/location-spoofer.js, requires-body=true, binary-body-mode=true, timeout=10, tag=iOS Location Spoofer
+http-response ^https?:\/\/(?:gs-loc(?:-cn)?\.apple\.com|bluedot\.is\.autonavi\.com(?:\.gds\.alibabadns\.com)?)\/clls\/wloc(?:\?.*)?$ script-path=https://raw.githubusercontent.com/mekos2772/ios-location-spoofer/main/location-spoofer.js, requires-body=true, binary-body-mode=true, timeout=10, tag=iOS Location Spoofer, argument=[{latitude},{longitude},{altitude},{horizontalAccuracy},{verticalAccuracy},{failOpen},{debug},{configUrl}]
 
 [MITM]
 hostname = gs-loc.apple.com, gs-loc-cn.apple.com, bluedot.is.autonavi.com, bluedot.is.autonavi.com.gds.alibabadns.com

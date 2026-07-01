@@ -1,2 +1,7 @@
 loc.json
 .DS_Store
+# Cloudflare Worker 本地密钥，切勿入库
+.dev.vars
+.dev.vars.*
+# wrangler CLI 本地工作产物
+.wrangler/

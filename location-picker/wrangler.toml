@@ -1,0 +1,13 @@
+# Cloudflare Worker 部署配置
+# 文档见同目录 CLOUDFLARE.md
+name = "ios-location-picker"
+main = "worker.js"
+compatibility_date = "2025-01-15"
+
+# 第一步：先运行 wrangler kv:namespace create LOC
+# 把下面返回的 id 填进来（不要再改 binding 名 env.LOC 已在 worker.js 写死）
+[[kv_namespaces]]
+binding = "LOC"
+id = "26abe4b48ec0450fbc954660838fdee1"
+# preview_id 用于 wrangler dev 本地调试，可选
+# preview_id = "在此填 wrangler kv:namespace create LOC --preview 返回的 id"
